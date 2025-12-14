@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIG Moderne - Équipements Scolaires Diourbel</title>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Leaflet Draw -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+    <!-- Leaflet Measure -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-measure@3.1.0/dist/leaflet-measure.css">
+    <script src="https://unpkg.com/leaflet-measure@3.1.0/dist/leaflet-measure.js"></script>
+
+    <!-- Leaflet MiniMap -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark-bg: #1e293b;
+            --light-bg: #f8fafc;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: var(--light-bg);
+        }
+
+        /* Navbar moderne */
+        .modern-navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-link:hover::after {
+            width: 80%;
+        }
+
+        .nav-icon-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.1rem;
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            margin: 0 3px;
+        }
+
+        .nav-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Container principal */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 56px);
+            position: relative;
+        }
+
+        /* Sidebar moderne avec animation */
+        .sidebar {
+            width: 360px;
+            background: white;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            overflow: hidden;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            right: -40px;
+            top: 20px;
+            background: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 0 8px 8px 0;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .sidebar-content {
+            padding: 25px;
+        }
+
+        /* Sections modernes */
+        .panel-section {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .panel-section:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateX(2px);
+        }
+
+        .panel-section h3 {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Items de couche modernes */
+        .layer-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .layer-item:hover {
+            background: #f1f5f9;
+            transform: translateX(4px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .layer-item input[type="checkbox"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .layer-count {
+            margin-left: auto;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Symboles améliorés */
+        .layer-symbol {
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        .symbol-polygon-arrondissement {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 4px;
+        }
+
+        .symbol-polygon-departement {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #8b5cf6;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 4px;
+        }
+
+        .symbol-line {
+            width: 24px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--warning-color), #fbbf24);
+            border-radius: 2px;
+        }
+
+        .symbol-point {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .symbol-ecole {
+            background: linear-gradient(135deg, var(--success-color), #34d399);
+        }
+
+        .symbol-localite {
+            background: linear-gradient(135deg, var(--danger-color), #f87171);
+        }
+
+        /* Carte */
+        #map {
+            flex: 1;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Légende moderne */
+        .legend {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--border-color);
+        }
+
+        .legend h4 {
+            margin: 0 0 15px 0;
+            color: var(--primary-color);
+            font-size: 1rem;
+            font-weight: 700;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .legend-item:hover {
+            transform: translateX(4px);
+        }
+
+        .legend-symbol {
+            margin-right: 12px;
+        }
+
+        /* Info box moderne */
+        .info-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #78350f;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Modals modernes */
+        .modal-content {
+            border: none;
+            border-radius: 16px;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .modal-header {
+            border-radius: 16px 16px 0 0;
+            padding: 20px 25px;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        /* Boutons de requête */
+        .query-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .query-btn-attribute {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .query-btn-spatial {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+
+        .query-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Formulaires de requête */
+        .query-form {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-select, .form-control {
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            padding: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus, .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Tableau de résultats */
+        .results-table {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .table-modern {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table-modern thead {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .table-modern tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .table-modern tbody tr:hover {
+            background: #f1f5f9;
+            transform: scale(1.01);
+        }
+
+        /* Charts container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Scrollbar personnalisée */
+        .sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .panel-section {
+            animation: slideIn 0.5s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: absolute;
+                z-index: 1000;
+            }
+            
+            .sidebar.collapsed {
+                width: 0;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+    <!-- Navigation moderne -->
+    <nav class="navbar navbar-expand-lg navbar-dark modern-navbar">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-geo-alt-fill"></i>
+                SIG Équipements Scolaires - DIOURBEL
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="bi bi-house-door"></i> Accueil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#aboutModal">
+                            <i class="bi bi-info-circle"></i> À propos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#catalogueModal">
+                            <i class="bi bi-table"></i> Catalogue
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#graphiqueModal">
+                            <i class="bi bi-bar-chart"></i> Graphiques
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="telechargerDonnees()">
+                            <i class="bi bi-download"></i> Télécharger
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <button class="nav-icon-btn" onclick="precedent()" title="Précédent">
+                        <i class="bi bi-arrow-left-circle-fill"></i>
+                    </button>
+                    <button class="nav-icon-btn" onclick="suivant()" title="Suivant">
+                        <i class="bi bi-arrow-right-circle-fill"></i>
+                    </button>
+                    <button class="nav-icon-btn" onclick="vueGlobale()" title="Vue Globale">
+                        <i class="bi bi-globe2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Panneau latéral avec bouton toggle -->
+        <div class="sidebar" id="sidebar">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <i class="bi bi-chevron-left" id="toggleIcon"></i>
+            </button>
+            
+            <div class="sidebar-content">
+                <!-- Gestion des couches -->
+                <div class="panel-section">
+                    <h3>
+                        <i class="bi bi-layers"></i>
+                        Gestion des couches
+                    </h3>
+
+                    <div class="layer-item">
+                        <input class="form-check-input" type="checkbox" id="layerLocalites" checked
+                            onchange="toggleLayer('localites')">
+                        <span class="layer-symbol symbol-point symbol-localite"></span>
+                        <label for="layerLocalites">Localités</label>
+                        <span class="layer-count" id="countLocalites">0</span>
+                    </div>
+
+                    <div class="layer-item">
+                        <input class="form-check-input" type="checkbox" id="layerEcoles" checked
+                            onchange="toggleLayer('ecoles')">
+                        <span class="layer-symbol symbol-point symbol-ecole"></span>
+                        <label for="layerEcoles">Écoles</label>
+                        <span class="layer-count" id="countEcoles">0</span>
+                    </div>
+
+                    <div class="layer-item">
+                        <input class="form-check-input" type="checkbox" id="layerRoutes" checked
+                            onchange="toggleLayer('routes')">
+                        <span class="layer-symbol symbol-line"></span>
+                        <label for="layerRoutes">Routes</label>
+                        <span class="layer-count" id="countRoutes">0</span>
+                    </div>
+
+                    <div class="layer-item">
+                        <input class="form-check-input" type="checkbox" id="layerArrondissements" checked
+                            onchange="toggleLayer('arrondissements')">
+                        <span class="layer-symbol symbol-polygon-arrondissement"></span>
+                        <label for="layerArrondissements">Arrondissements</label>
+                        <span class="layer-count" id="countArrondissements">0</span>
+                    </div>
+
+                    <div class="layer-item">
+                        <input class="form-check-input" type="checkbox" id="layerDepartements" checked
+                            onchange="toggleLayer('departements')">
+                        <span class="layer-symbol symbol-polygon-departement"></span>
+                        <label for="layerDepartements">Départements</label>
+                        <span class="layer-count" id="countDepartements">0</span>
+                    </div>
+                </div>
+
+                <!-- Outils de requête -->
+                <div class="panel-section">
+                    <h3>
+                        <i class="bi bi-search"></i>
+                        Outils de requête
+                    </h3>
+                    
+                    <button class="query-btn query-btn-attribute" onclick="openAttributeQuery()">
+                        <i class="bi bi-funnel"></i>
+                        Requête Attributaire
+                    </button>
+                    
+                    <button class="query-btn query-btn-spatial" onclick="openSpatialQuery()">
+                        <i class="bi bi-bounding-box"></i>
+                        Requête Spatiale
+                    </button>
+                </div>
+
+                <!-- Info box -->
+                <div class="info-box">
+                    <strong><i class="bi bi-lightbulb"></i> Fonctionnalités :</strong>
+                    <ul style="margin: 8px 0 0 20px; padding: 0;">
+                        <li>Cliquez sur le bouton <i class="bi bi-chevron-left"></i> pour masquer/afficher ce panneau</li>
+                        <li>Utilisez les outils de requête pour analyser les données</li>
+                        <li>Naviguez entre les équipements avec les flèches</li>
+                        <li>Dessinez et mesurez sur la carte</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte -->
+        <div id="map"></div>
+    </div>
+
+    <!-- Modal Requête Attributaire -->
+    <div class="modal fade" id="attributeQueryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white;">
+                    <h5 class="modal-title">
+                        <i class="bi bi-funnel"></i> Requête Attributaire
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="query-form">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Sélectionner une couche</label>
+                            <select class="form-select" id="attrLayerSelect">
+                                <option value="localites">Localités</option>
+                                <option value="ecoles">Écoles</option>
+                                <option value="routes">Routes</option>
+                                <option value="arrondissements">Arrondissements</option>
+                                <option value="departements">Départements</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Attribut</label>
+                            <select class="form-select" id="attrFieldSelect">
+                                <option value="nom">Nom</option>
+                                <option value="type">Type</option>
+                                <option value="population">Population</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Opérateur</label>
+                            <select class="form-select" id="attrOperatorSelect">
+                                <option value="equals">Égal à</option>
+                                <option value="contains">Contient</option>
+                                <option value="startsWith">Commence par</option>
+                                <option value="endsWith">Se termine par</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Valeur</label>
+                            <input type="text" class="form-control" id="attrValueInput" placeholder="Entrez la valeur">
+                        </div>
+                        
+                        <button class="btn btn-primary w-100" onclick="executeAttributeQuery()">
+                            <i class="bi bi-search"></i> Exécuter la requête
+                        </button>
+                    </div>
+                    
+                    <div id="attrResults" class="results-table mt-3" style="display: none;">
+                        <h6 class="fw-bold">Technologies utilisées</h6>
+                    <ul>
+                        <li><i class="bi bi-check-circle text-success"></i> Leaflet.js - Cartographie web</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Bootstrap 5 - Interface moderne</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Chart.js - Graphiques interactifs</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Leaflet Draw - Outils de dessin</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Leaflet Measure - Mesures de distance</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Requêtes spatiales et attributaires</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Catalogue -->
+    <div class="modal fade" id="catalogueModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #10b981, #059669); color: white;">
+                    <h5 class="modal-title"><i class="bi bi-table"></i> Catalogue des données</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Couche</th>
+                                <th>Type</th>
+                                <th>Nombre</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="symbol-point symbol-localite me-2"></span> Localités</td>
+                                <td>Points</td>
+                                <td><span class="badge bg-danger" id="catalogueLocalites">0</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="symbol-point symbol-ecole me-2"></span> Écoles</td>
+                                <td>Points</td>
+                                <td><span class="badge bg-success" id="catalogueEcoles">0</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="symbol-line me-2"></span> Routes</td>
+                                <td>Lignes</td>
+                                <td><span class="badge bg-warning" id="catalogueRoutes">0</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="symbol-polygon-arrondissement me-2"></span> Arrondissements</td>
+                                <td>Polygones</td>
+                                <td><span class="badge bg-primary" id="catalogueArrondissements">0</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="symbol-polygon-departement me-2"></span> Départements</td>
+                                <td>Polygones</td>
+                                <td><span class="badge bg-secondary" id="catalogueDepartements">0</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Graphique -->
+    <div class="modal fade" id="graphiqueModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">
+                    <h5 class="modal-title"><i class="bi bi-bar-chart"></i> Graphiques statistiques</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Distribution des données</h6>
+                            <div class="chart-container">
+                                <canvas id="chartEquipements"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Répartition par type</h6>
+                            <div class="chart-container">
+                                <canvas id="chartDistribution"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration initiale
+        var centerLat = 14.6928;
+        var centerLon = -15.9286;
+        var initialZoom = 10;
+
+        // Initialisation de la carte
+        var map = L.map('map').setView([centerLat, centerLon], initialZoom);
+
+        // Fonds de carte
+        var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        var satellite = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+            maxZoom: 20,
+            attribution: '© Google'
+        });
+
+        var baseMaps = {
+            "OpenStreetMap": osm,
+            "Satellite Google": satellite
+        };
+
+        // Variables pour les couches
+        var layerLocalites = L.layerGroup().addTo(map);
+        var layerEcoles = L.layerGroup().addTo(map);
+        var layerRoutes = L.layerGroup().addTo(map);
+        var layerArrondissements = L.layerGroup().addTo(map);
+        var layerDepartements = L.layerGroup().addTo(map);
+
+        // Variables globales pour les données
+        var allData = {
+            localites: null,
+            ecoles: null,
+            routes: null,
+            arrondissements: null,
+            departements: null
+        };
+
+        var equipementsList = [];
+        var currentIndex = 0;
+        var highlightLayer = null;
+
+        var stats = {
+            localites: 0,
+            ecoles: 0,
+            routes: 0,
+            arrondissements: 0,
+            departements: 0
+        };
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const icon = document.getElementById('toggleIcon');
+            
+            sidebar.classList.toggle('collapsed');
+            
+            if (sidebar.classList.contains('collapsed')) {
+                icon.className = 'bi bi-chevron-right';
+            } else {
+                icon.className = 'bi bi-chevron-left';
+            }
+        }
+
+        // Ouvrir les modals de requête
+        function openAttributeQuery() {
+            var modal = new bootstrap.Modal(document.getElementById('attributeQueryModal'));
+            modal.show();
+        }
+
+        function openSpatialQuery() {
+            var modal = new bootstrap.Modal(document.getElementById('spatialQueryModal'));
+            modal.show();
+        }
+
+        // Exécuter requête attributaire
+        function executeAttributeQuery() {
+            const layer = document.getElementById('attrLayerSelect').value;
+            const field = document.getElementById('attrFieldSelect').value;
+            const operator = document.getElementById('attrOperatorSelect').value;
+            const value = document.getElementById('attrValueInput').value.toLowerCase();
+
+            if (!value) {
+                alert('Veuillez entrer une valeur de recherche');
+                return;
+            }
+
+            const data = allData[layer];
+            if (!data) {
+                alert('Aucune donnée disponible pour cette couche');
+                return;
+            }
+
+            const results = [];
+            data.features.forEach(feature => {
+                const props = feature.properties;
+                const fieldValue = (props[field] || props.nom || props.name || '').toString().toLowerCase();
+                
+                let match = false;
+                switch (operator) {
+                    case 'equals':
+                        match = fieldValue === value;
+                        break;
+                    case 'contains':
+                        match = fieldValue.includes(value);
+                        break;
+                    case 'startsWith':
+                        match = fieldValue.startsWith(value);
+                        break;
+                    case 'endsWith':
+                        match = fieldValue.endsWith(value);
+                        break;
+                }
+
+                if (match) {
+                    results.push({
+                        feature: feature,
+                        name: props.nom || props.name || 'N/A',
+                        type: props.type || layer
+                    });
+                }
+            });
+
+            displayAttributeResults(results);
+        }
+
+        function displayAttributeResults(results) {
+            const resultsDiv = document.getElementById('attrResults');
+            const tbody = document.getElementById('attrResultsBody');
+            const count = document.getElementById('attrResultCount');
+
+            count.textContent = results.length;
+            tbody.innerHTML = '';
+
+            if (results.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="text-center">Aucun résultat trouvé</td></tr>';
+            } else {
+                results.forEach((result, index) => {
+                    const row = `
+                        <tr>
+                            <td>${result.name}</td>
+                            <td>${result.type}</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary" onclick="zoomToResult(${index}, 'attribute')">
+                                    <i class="bi bi-zoom-in"></i> Localiser
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+            }
+
+            resultsDiv.style.display = 'block';
+            window.currentAttributeResults = results;
+        }
+
+        // Exécuter requête spatiale
+        function executeSpatialQuery() {
+            const sourceLayer = document.getElementById('spatialSourceLayer').value;
+            const operator = document.getElementById('spatialOperator').value;
+            const refLayer = document.getElementById('spatialRefLayer').value;
+
+            const sourceData = allData[sourceLayer];
+            const refData = allData[refLayer];
+
+            if (!sourceData || !refData) {
+                alert('Données manquantes pour effectuer la requête');
+                return;
+            }
+
+            const results = [];
+
+            sourceData.features.forEach(sourceFeature => {
+                refData.features.forEach(refFeature => {
+                    let match = false;
+                    const refProps = refFeature.properties;
+                    const zoneName = refProps.nom || refProps.name || 'Zone inconnue';
+
+                    if (operator === 'within') {
+                        match = isPointWithinPolygon(sourceFeature, refFeature);
+                    } else if (operator === 'intersects') {
+                        match = featuresIntersect(sourceFeature, refFeature);
+                    }
+
+                    if (match) {
+                        const props = sourceFeature.properties;
+                        results.push({
+                            feature: sourceFeature,
+                            name: props.nom || props.name || 'N/A',
+                            type: props.type || sourceLayer,
+                            zone: zoneName
+                        });
+                    }
+                });
+            });
+
+            displaySpatialResults(results);
+        }
+
+        function isPointWithinPolygon(pointFeature, polygonFeature) {
+            if (pointFeature.geometry.type !== 'Point') return false;
+            if (polygonFeature.geometry.type !== 'Polygon' && polygonFeature.geometry.type !== 'MultiPolygon') return false;
+
+            const point = pointFeature.geometry.coordinates;
+            const polygon = polygonFeature.geometry.coordinates;
+
+            if (polygonFeature.geometry.type === 'Polygon') {
+                return pointInPolygon(point, polygon[0]);
+            } else {
+                return polygon.some(poly => pointInPolygon(point, poly[0]));
+            }
+        }
+
+        function pointInPolygon(point, polygon) {
+            const x = point[0], y = point[1];
+            let inside = false;
+
+            for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+                const xi = polygon[i][0], yi = polygon[i][1];
+                const xj = polygon[j][0], yj = polygon[j][1];
+
+                const intersect = ((yi > y) !== (yj > y)) &&
+                    (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+                if (intersect) inside = !inside;
+            }
+
+            return inside;
+        }
+
+        function featuresIntersect(feature1, feature2) {
+            return isPointWithinPolygon(feature1, feature2);
+        }
+
+        function displaySpatialResults(results) {
+            const resultsDiv = document.getElementById('spatialResults');
+            const tbody = document.getElementById('spatialResultsBody');
+            const count = document.getElementById('spatialResultCount');
+
+            count.textContent = results.length;
+            tbody.innerHTML = '';
+
+            if (results.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center">Aucun résultat trouvé</td></tr>';
+            } else {
+                results.forEach((result, index) => {
+                    const row = `
+                        <tr>
+                            <td>${result.name}</td>
+                            <td>${result.type}</td>
+                            <td>${result.zone}</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary" onclick="zoomToResult(${index}, 'spatial')">
+                                    <i class="bi bi-zoom-in"></i> Localiser
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+            }
+
+            resultsDiv.style.display = 'block';
+            window.currentSpatialResults = results;
+        }
+
+        function zoomToResult(index, type) {
+            const results = type === 'attribute' ? window.currentAttributeResults : window.currentSpatialResults;
+            const result = results[index];
+
+            if (highlightLayer) {
+                map.removeLayer(highlightLayer);
+            }
+
+            const feature = result.feature;
+            if (feature.geometry.type === 'Point') {
+                const coords = feature.geometry.coordinates;
+                const latlng = [coords[1], coords[0]];
+                map.setView(latlng, 16);
+
+                highlightLayer = L.circleMarker(latlng, {
+                    radius: 15,
+                    fillColor: "#ffff00",
+                    color: "#ff0000",
+                    weight: 3,
+                    opacity: 1,
+                    fillOpacity: 0.5
+                }).addTo(map);
+
+                setTimeout(() => {
+                    if (highlightLayer) {
+                        map.removeLayer(highlightLayer);
+                    }
+                }, 3000);
+            }
+        }
+
+        // Chargement des données GeoJSON
+        $.getJSON('data/Localité.geojson', function (data) {
+            allData.localites = data;
+            L.geoJSON(data, {
+                pointToLayer: function (feature, latlng) {
+                    return L.circleMarker(latlng, {
+                        radius: 8,
+                        fillColor: "#ef4444",
+                        color: "#fff",
+                        weight: 2,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    });
+                },
+                onEachFeature: function (feature, layer) {
+                    var props = feature.properties;
+                    equipementsList.push({
+                        type: 'localite',
+                        layer: layer,
+                        latlng: layer.getLatLng()
+                    });
+
+                    layer.bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h5 style="color: #ef4444; margin-top: 0;">🏘️ ${props.nom || props.name}</h5>
+                            <p><strong>Type :</strong> ${props.type || 'Localité'}</p>
+                            <p><strong>Population :</strong> ${props.population || 'N/A'}</p>
+                        </div>
+                    `);
+                }
+            }).addTo(layerLocalites);
+
+            stats.localites = data.features.length;
+            document.getElementById('countLocalites').textContent = stats.localites;
+            document.getElementById('catalogueLocalites').textContent = stats.localites;
+            updateCharts();
+        });
+
+        $.getJSON('data/ecoles.geojson', function (data) {
+            allData.ecoles = data;
+            L.geoJSON(data, {
+                pointToLayer: function (feature, latlng) {
+                    return L.circleMarker(latlng, {
+                        radius: 8,
+                        fillColor: "#10b981",
+                        color: "#fff",
+                        weight: 2,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    });
+                },
+                onEachFeature: function (feature, layer) {
+                    var props = feature.properties;
+                    equipementsList.push({
+                        type: 'ecole',
+                        layer: layer,
+                        latlng: layer.getLatLng()
+                    });
+
+                    layer.bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h5 style="color: #10b981; margin-top: 0;">🏫 ${props.nom || props.name}</h5>
+                            <p><strong>Type :</strong> ${props.type || 'École'}</p>
+                            <p><strong>Adresse :</strong> ${props.adresse || 'N/A'}</p>
+                            <p><strong>Élèves :</strong> ${props.eleves || 'N/A'}</p>
+                        </div>
+                    `);
+                }
+            }).addTo(layerEcoles);
+
+            stats.ecoles = data.features.length;
+            document.getElementById('countEcoles').textContent = stats.ecoles;
+            document.getElementById('catalogueEcoles').textContent = stats.ecoles;
+            updateCharts();
+        });
+
+        $.getJSON('data/Routes.geojson', function (data) {
+            allData.routes = data;
+            L.geoJSON(data, {
+                style: {
+                    color: "#f59e0b",
+                    weight: 3,
+                    opacity: 0.8
+                },
+                onEachFeature: function (feature, layer) {
+                    var props = feature.properties;
+                    layer.bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h5 style="color: #f59e0b; margin-top: 0;">🛣️ ${props.nom || props.name}</h5>
+                            <p><strong>Type :</strong> ${props.type || 'Route'}</p>
+                            <p><strong>Classe :</strong> ${props.classe || 'N/A'}</p>
+                        </div>
+                    `);
+                }
+            }).addTo(layerRoutes);
+
+            stats.routes = data.features.length;
+            document.getElementById('countRoutes').textContent = stats.routes;
+            document.getElementById('catalogueRoutes').textContent = stats.routes;
+            updateCharts();
+        });
+
+        $.getJSON('data/Arrondissement.geojson', function (data) {
+            allData.arrondissements = data;
+            L.geoJSON(data, {
+                style: {
+                    color: "#6366f1",
+                    weight: 2,
+                    fillColor: "#6366f1",
+                    fillOpacity: 0.2
+                },
+                onEachFeature: function (feature, layer) {
+                    var props = feature.properties;
+                    layer.bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h5 style="color: #6366f1; margin-top: 0;">📍 ${props.nom || props.name}</h5>
+                            <p><strong>Type :</strong> Arrondissement</p>
+                            <p><strong>Population :</strong> ${props.population || 'N/A'}</p>
+                        </div>
+                    `);
+                }
+            }).addTo(layerArrondissements);
+
+            stats.arrondissements = data.features.length;
+            document.getElementById('countArrondissements').textContent = stats.arrondissements;
+            document.getElementById('catalogueArrondissements').textContent = stats.arrondissements;
+            updateCharts();
+        });
+
+        $.getJSON('data/Département.geojson', function (data) {
+            allData.departements = data;
+            L.geoJSON(data, {
+                style: {
+                    color: "#8b5cf6",
+                    weight: 3,
+                    fillColor: "#8b5cf6",
+                    fillOpacity: 0.1
+                },
+                onEachFeature: function (feature, layer) {
+                    var props = feature.properties;
+                    layer.bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h5 style="color: #8b5cf6; margin-top: 0;">📍 ${props.nom || props.name}</h5>
+                            <p><strong>Type :</strong> Département</p>
+                            <p><strong>Population :</strong> ${props.population || 'N/A'}</p>
+                        </div>
+                    `);
+                }
+            }).addTo(layerDepartements);
+
+            stats.departements = data.features.length;
+            document.getElementById('countDepartements').textContent = stats.departements;
+            document.getElementById('catalogueDepartements').textContent = stats.departements;
+            updateCharts();
+        });
+
+        // Contrôle des fonds de carte
+        L.control.layers(baseMaps, null).addTo(map);
+
+        // Outils de dessin
+        var drawnItems = new L.FeatureGroup();
+        map.addLayer(drawnItems);
+
+        var drawControl = new L.Control.Draw({
+            position: 'topleft',
+            edit: {
+                featureGroup: drawnItems,
+                remove: true
+            },
+            draw: {
+                polygon: true,
+                polyline: true,
+                rectangle: true,
+                circle: true,
+                marker: true,
+                circlemarker: false
+            }
+        });
+        map.addControl(drawControl);
+
+        map.on('draw:created', function (e) {
+            drawnItems.addLayer(e.layer);
+        });
+
+        // Outil de mesure
+        var measureControl = L.control.measure({
+            position: 'topleft',
+            primaryLengthUnit: 'kilometers',
+            secondaryLengthUnit: 'meters',
+            primaryAreaUnit: 'sqkilometers',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+
+        // MiniMap
+        var miniMapLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
+        var miniMap = new L.Control.MiniMap(miniMapLayer, {
+            toggleDisplay: true,
+            minimized: false,
+            position: 'bottomleft'
+        }).addTo(map);
+
+        // Légende
+        var legend = L.control({ position: 'bottomright' });
+        legend.onAdd = function (map) {
+            var div = L.DomUtil.create('div', 'legend');
+            div.innerHTML = `
+                <h4><i class="bi bi-list-ul"></i> Légende</h4>
+                <div class="legend-item">
+                    <span class="legend-symbol symbol-point symbol-localite"></span>
+                    Localités
+                </div>
+                <div class="legend-item">
+                    <span class="legend-symbol symbol-point symbol-ecole"></span>
+                    Écoles
+                </div>
+                <div class="legend-item">
+                    <span class="legend-symbol symbol-line"></span>
+                    Routes
+                </div>
+                <div class="legend-item">
+                    <span class="legend-symbol symbol-polygon-arrondissement"></span>
+                    Arrondissements
+                </div>
+                <div class="legend-item">
+                    <span class="legend-symbol symbol-polygon-departement"></span>
+                    Départements
+                </div>
+            `;
+            return div;
+        };
+        legend.addTo(map);
+
+        // Graphiques
+        var chartEquipements = null;
+        var chartDistribution = null;
+
+        function initCharts() {
+            var ctx1 = document.getElementById('chartEquipements');
+            if (ctx1) {
+                chartEquipements = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Localités', 'Écoles', 'Routes', 'Arrondissements', 'Départements'],
+                        datasets: [{
+                            data: [0, 0, 0, 0, 0],
+                            backgroundColor: [
+                                '#ef4444',
+                                '#10b981',
+                                '#f59e0b',
+                                '#6366f1',
+                                '#8b5cf6'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            var ctx2 = document.getElementById('chartDistribution');
+            if (ctx2) {
+                chartDistribution = new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Localités', 'Écoles', 'Routes', 'Arrondissements', 'Départements'],
+                        datasets: [{
+                            label: 'Nombre',
+                            data: [0, 0, 0, 0, 0],
+                            backgroundColor: [
+                                '#ef4444',
+                                '#10b981',
+                                '#f59e0b',
+                                '#6366f1',
+                                '#8b5cf6'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateCharts() {
+            var data = [stats.localites, stats.ecoles, stats.routes, stats.arrondissements, stats.departements];
+
+            if (chartEquipements) {
+                chartEquipements.data.datasets[0].data = data;
+                chartEquipements.update();
+            }
+
+            if (chartDistribution) {
+                chartDistribution.data.datasets[0].data = data;
+                chartDistribution.update();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initCharts);
+
+        // Fonctions de navigation
+        function toggleLayer(type) {
+            var layer, checkbox;
+            switch (type) {
+                case 'localites':
+                    layer = layerLocalites;
+                    checkbox = document.getElementById('layerLocalites');
+                    break;
+                case 'ecoles':
+                    layer = layerEcoles;
+                    checkbox = document.getElementById('layerEcoles');
+                    break;
+                case 'routes':
+                    layer = layerRoutes;
+                    checkbox = document.getElementById('layerRoutes');
+                    break;
+                case 'arrondissements':
+                    layer = layerArrondissements;
+                    checkbox = document.getElementById('layerArrondissements');
+                    break;
+                case 'departements':
+                    layer = layerDepartements;
+                    checkbox = document.getElementById('layerDepartements');
+                    break;
+            }
+
+            if (checkbox.checked) {
+                map.addLayer(layer);
+            } else {
+                map.removeLayer(layer);
+            }
+        }
+
+        function precedent() {
+            if (equipementsList.length === 0) {
+                alert("Aucun équipement chargé");
+                return;
+            }
+            currentIndex = (currentIndex - 1 + equipementsList.length) % equipementsList.length;
+            naviguerVers(currentIndex);
+        }
+
+        function suivant() {
+            if (equipementsList.length === 0) {
+                alert("Aucun équipement chargé");
+                return;
+            }
+            currentIndex = (currentIndex + 1) % equipementsList.length;
+            naviguerVers(currentIndex);
+        }
+
+        function naviguerVers(index) {
+            var item = equipementsList[index];
+            map.setView(item.latlng, 16);
+            item.layer.openPopup();
+        }
+
+        function vueGlobale() {
+            var allLayers = L.featureGroup([layerLocalites, layerEcoles, layerRoutes, layerArrondissements, layerDepartements]);
+            if (allLayers.getLayers().length > 0) {
+                map.fitBounds(allLayers.getBounds());
+            } else {
+                map.setView([centerLat, centerLon], initialZoom);
+            }
+        }
+
+        function telechargerDonnees() {
+            if (drawnItems.getLayers().length === 0) {
+                alert("Aucune donnée à télécharger. Dessinez d'abord sur la carte.");
+                return;
+            }
+
+            var data = drawnItems.toGeoJSON();
+            var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+            var downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "mes_donnees.geojson");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            alert("✅ Fichier GeoJSON téléchargé !");
+        }
+
+        // Échelle
+        L.control.scale({ imperial: false }).addTo(map);
+
+        console.log("✅ Application SIG moderne initialisée");
+    </script>
+</body>
+</html>d">Résultats (<span id="attrResultCount">0</span>)</h6>
+                        <div class="table-responsive">
+                            <table class="table table-modern table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Type</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attrResultsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Requête Spatiale -->
+    <div class="modal fade" id="spatialQueryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white;">
+                    <h5 class="modal-title">
+                        <i class="bi bi-bounding-box"></i> Requête Spatiale
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="query-form">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Couche source (à sélectionner)</label>
+                            <select class="form-select" id="spatialSourceLayer">
+                                <option value="localites">Localités</option>
+                                <option value="ecoles">Écoles</option>
+                                <option value="routes">Routes</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Relation spatiale</label>
+                            <select class="form-select" id="spatialOperator">
+                                <option value="within">À l'intérieur de</option>
+                                <option value="intersects">Intersecte avec</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Couche de référence (polygone)</label>
+                            <select class="form-select" id="spatialRefLayer">
+                                <option value="arrondissements">Arrondissements</option>
+                                <option value="departements">Départements</option>
+                            </select>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Cette requête trouvera tous les éléments de la couche source qui sont <strong>à l'intérieur</strong> ou qui <strong>intersectent</strong> avec la couche de référence sélectionnée.
+                        </div>
+                        
+                        <button class="btn btn-primary w-100" onclick="executeSpatialQuery()">
+                            <i class="bi bi-search"></i> Exécuter la requête spatiale
+                        </button>
+                    </div>
+                    
+                    <div id="spatialResults" class="results-table mt-3" style="display: none;">
+                        <h6 class="fw-bold">Résultats (<span id="spatialResultCount">0</span>)</h6>
+                        <div class="table-responsive">
+                            <table class="table table-modern table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Type</th>
+                                        <th>Zone</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="spatialResultsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal À propos -->
+    <div class="modal fade" id="aboutModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #06b6d4, #0891b2); color: white;">
+                    <h5 class="modal-title"><i class="bi bi-info-circle"></i> À propos</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <h6 class="fw-bold">Projet Final - SIG Web</h6>
+                    <p><strong>Application :</strong> Gestion des Équipements Scolaires</p>
+                    <p><strong>Département :</strong> DIOURBEL</p>
+                    <p><strong>Auteur :</strong> SAMBA_CISS</p>
+                    <p><strong>Promotion :</strong> Licence 3 2025</p>
+                    <hr>
+                    <h6>Technologies utilisées</h6>
+                    <ul>
+                        <li>Leaflet.js - Cartographie web</li>
+                        <li>Bootstrap 5 - Interface</li>
+                        <li>Chart.js - Graphiques</li>
+                        <li>Leaflet Draw - Dessin</li>
+                        <li>Leaflet Measure - Mesures</li>
+                        <li>Claude Ai</li>
+                    </ul>
+                    <h6 class="fw-bol
+                     </script>

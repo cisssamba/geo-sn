@@ -1,0 +1,9 @@
+{
+"type": "FeatureCollection",
+"name": "ecoles",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "osm_id": "4218847715", "code": 2084, "fclass": "college", "name": "Centre National de Formation des Techniciens en Maintenance Hospitalière" }, "geometry": { "type": "Point", "coordinates": [ -16.2323283, 14.6440181 ] } },
+{ "type": "Feature", "properties": { "osm_id": "4318466951", "code": 2084, "fclass": "college", "name": "Institut Africain de Santé Sociale Mame Diarra Bousso" }, "geometry": { "type": "Point", "coordinates": [ -16.2408398, 14.6580977 ] } }
+]
+}
